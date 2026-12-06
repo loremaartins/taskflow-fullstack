@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Painel Web</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; display: flex; justify-content: center; padding: 40px 20px; margin: 0; }
+        .container { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h2 { margin-top: 0; color: #333; }
+        input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        .btn-sair { background: #dc3545; margin-top: 15px; }
+        ul { list-style: none; padding: 0; margin-top: 20px; }
+        li { background: #f9f9f9; padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="auth-section">
+        <h2>TaskFlow Login</h2>
+        <input type="email" id="email" placeholder="Seu e-mail" required>
+        <input type="password" id="password" placeholder="Sua senha" required>
+        <button onclick="fazerLogin()">Entrar</button>
+    </div>
+
+    <div id="app-section" class="hidden">
+        <h2>Minhas Demandas</h2>
+        <input type="text" id="nova-tarefa" placeholder="Digite uma nova tarefa...">
+        <button onclick="criarTarefa()">Adicionar Tarefa</button>
+        <ul id="lista-tarefas"></ul>
+        <button class="btn-sair" onclick="sair()">Sair</button>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000';
+    let token = localStorage.getItem('token');
+
+    if (token) mostrarPainel();
+
+    async function fazerLogin() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        const res = await fetch(`${API_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.token) {
+            token = data.token;
+            localStorage.setItem('token', token);
+            mostrarPainel();
+        } else {
+            alert(data.erro || 'Erro ao fazer login');
+        }
+    }
+
+    function mostrarPainel() {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('app-section').classList.remove('hidden');
+        carregarTarefas();
+    }
+
+    async function carregarTarefas() {
+        const res = await fetch(`${API_URL}/tasks`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const tarefas = await res.json();
+        const lista = document.getElementById('lista-tarefas');
+        lista.innerHTML = '';
+
+        tarefas.forEach(t => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${t.title}</span> <small>${t.status}</small>`;
+            lista.appendChild(li);
+        });
+    }
+
+    async function criarTarefa() {
+        const input = document.getElementById('nova-tarefa');
+        if (!input.value) return;
+
+        await fetch(`${API_URL}/tasks`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ title: input.value })
+        });
+
+        input.value = '';
+        carregarTarefas();
+    }
+
+    function sair() {
+        localStorage.removeItem('token');
+        location.reload();
+    }
+</script>
+
+</body>
+</html>
