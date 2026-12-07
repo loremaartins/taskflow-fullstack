@@ -10,6 +10,7 @@
         h2 { margin-top: 0; color: #333; }
         input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
         button { width: 100%; padding: 10px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        .btn-sec { background: #28a745; margin-top: 8px; }
         .btn-sair { background: #dc3545; margin-top: 15px; }
         ul { list-style: none; padding: 0; margin-top: 20px; }
         li { background: #f9f9f9; padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
@@ -21,9 +22,11 @@
 <div class="container">
     <div id="auth-section">
         <h2>TaskFlow Login</h2>
+        <input type="text" id="name" placeholder="Seu nome (apenas para cadastro)">
         <input type="email" id="email" placeholder="Seu e-mail" required>
         <input type="password" id="password" placeholder="Sua senha" required>
         <button onclick="fazerLogin()">Entrar</button>
+        <button class="btn-sec" onclick="cadastrar()">Criar Conta</button>
     </div>
 
     <div id="app-section" class="hidden">
@@ -36,10 +39,24 @@
 </div>
 
 <script>
-    const API_URL = 'http://localhost:3000';
-    let token = localStorage.getItem('token');
+    const API_URL = https://taskflow-fullstack-53p2.onrender.com    let token = localStorage.getItem('token');
 
     if (token) mostrarPainel();
+
+    async function cadastrar() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        if (!name || !email || !password) return alert('Preencha nome, e-mail e senha para cadastrar');
+
+        const res = await fetch(`${API_URL}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        alert(data.mensagem || data.erro);
+    }
 
     async function fazerLogin() {
         const email = document.getElementById('email').value;
