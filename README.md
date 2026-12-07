@@ -2,8 +2,10 @@
 
 Aplicação completa de gerenciamento de demandas desenvolvida para demonstrar arquitetura e integração ponta a ponta entre Back-end REST, Painel Web e Aplicativo Android Nativo.
 
+
 🚀 **Acesse o Painel Web ao vivo:** https://github.io  
-💻 **Repositório no GitHub:** https://github.com
+💻 **Repositório no GitHub:** https://github.com/loremaartins/taskflow-fullstack
+
 
 *(Nota: Como a API está hospedada em servidor gratuito no Render, a primeira requisição de cadastro ou login pode levar cerca de 30 segundos para iniciar o serviço).*
 
